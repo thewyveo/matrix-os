@@ -1,0 +1,42 @@
+body {
+    margin: 0;
+    background: #050608;
+    overflow: hidden;
+    font-family: "JetBrains Mono", monospace;
+    color: #00ffcc;
+}
+
+#bg {
+    display: block;
+}
+
+#terminal {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    font-size: 13px;
+    line-height: 1.25;
+    opacity: 0.85;
+    text-shadow: 0 0 8px rgba(0, 255, 204, 0.25);
+    pointer-events: none;
+    white-space: pre;
+}
+
+#errors {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    overflow: auto;
+    padding: 12px;
+    margin: 0;
+    display: none;
+    background: rgba(0, 0, 0, 0.75);
+    border: 1px solid rgba(255, 60, 60, 0.6);
+    color: #ff5555;
+    font-size: 12px;
+    line-height: 1.25;
+    white-space: pre-wrap;
+    z-index: 9999;
+}

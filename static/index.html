@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>MATRIX-OS</title>
+
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- FIXED TOP BAR -->
+    <div id="hud">
+        <div class="left">
+            <span class="brand">MATRIX-OS</span>
+            <span class="hint">mouse: subtle parallax · scroll: time scale · refresh: randomized layout</span>
+        </div>
+        <div class="right">
+            <span id="clock"></span>
+        </div>
+    </div>
+
+    <!-- SCROLLABLE PAGE CONTENT -->
+    <div id="page">
+        <div id="grid"></div>
+    </div>
+
+    <!-- ERROR OVERLAY -->
+    <pre id="errors"></pre>
+
+    <!-- THREE.JS -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+    <!-- ERROR CAPTURE -->
+    <script>
+        (function () {
+            const el = document.getElementById("errors");
+            function show(msg) {
+                el.style.display = "block";
+                el.textContent = msg;
+            }
+
+            window.addEventListener("error", (e) => {
+                show(
+                    "[JS ERROR]\n" +
+                    (e.message || e.error) + "\n\n" +
+                    (e.filename || "") + ":" +
+                    (e.lineno || "") + ":" +
+                    (e.colno || "")
+                );
+            });
+
+            window.addEventListener("unhandledrejection", (e) => {
+                show(
+                    "[PROMISE REJECTION]\n" +
+                    (e.reason && (e.reason.stack || e.reason.message) || String(e.reason))
+                );
+            });
+        })();
+    </script>
+
+    <!-- MAIN APP -->
+    <script type="module" src="main.js"></script>
+
+</body>
+
+</html>

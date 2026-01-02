@@ -1,0 +1,246 @@
+:root {
+    --bg: #050708;
+    --fg: rgba(0, 255, 204, 0.85);
+    --fg2: rgba(0, 255, 204, 0.55);
+    --panel: rgba(0, 0, 0, 0.45);
+    --border: rgba(0, 255, 204, 0.18);
+    --border2: rgba(0, 255, 204, 0.10);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    /* ✅ scroll */
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* HUD fixed */
+#hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.25));
+    border-bottom: 1px solid var(--border);
+    z-index: 9999;
+    backdrop-filter: blur(6px);
+}
+
+#hud .left,
+#hud .right {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    color: var(--fg2);
+}
+
+#clock {
+    color: var(--fg);
+}
+
+/* ✅ page holds content below hud */
+#page {
+    padding-top: 56px;
+    padding-bottom: 18px;
+    min-height: 100vh;
+}
+
+/* ✅ grid grows (NO fixed height anywhere) */
+#grid {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(240px, 1fr));
+    grid-auto-rows: 260px;
+    grid-auto-flow: dense;
+    gap: 14px;
+
+    padding: 14px;
+}
+
+/* ✅ critical: window itself has real height from grid row sizing */
+.window {
+    position: relative;
+    min-height: 0;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--border);
+    box-shadow:
+        0 0 0 1px rgba(0, 255, 204, 0.06) inset,
+        0 0 30px rgba(0, 255, 204, 0.05);
+    overflow: hidden;
+}
+
+/* titlebar at top */
+.titlebar {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    border-bottom: 1px solid var(--border2);
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.titlebar .title {
+    font-size: 12px;
+    color: var(--fg2);
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.titlebar .badge {
+    font-size: 11px;
+    color: var(--fg);
+    opacity: 0.95;
+}
+
+/* ✅ content uses absolute fill, but parent has height (grid row) */
+.content {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 32px;
+    bottom: 0;
+}
+
+.content canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* responsive */
+@media (max-width: 1200px) {
+    #grid {
+        grid-template-columns: repeat(3, minmax(240px, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    #grid {
+        grid-template-columns: repeat(2, minmax(240px, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    #grid {
+        grid-template-columns: repeat(1, minmax(240px, 1fr));
+    }
+}
+
+/* Disable CRT/scanline overlays for LCS panel specifically */
+.panel-lcs::before,
+.panel-lcs::after,
+.panel-lcs .content::before,
+.panel-lcs .content::after,
+.panel-lcs .panel-content::before,
+.panel-lcs .panel-content::after,
+.panel-lcs canvas::before,
+.panel-lcs canvas::after {
+    background: none !important;
+    opacity: 0 !important;
+    mix-blend-mode: normal !important;
+    display: none !important;
+}
+
+/* Also catch generic "scanline" overlay classes if you have them */
+.panel-lcs .scanlines,
+.panel-lcs .crt,
+.panel-lcs .overlay {
+    display: none !important;
+    opacity: 0 !important;
+}
+
+/* =========================================================
+   Opt-out: disable CRT/scanline overlays for specific panels
+   ========================================================= */
+.no-scanlines::before,
+.no-scanlines::after,
+.no-scanlines .content::before,
+.no-scanlines .content::after,
+.no-scanlines .panel-content::before,
+.no-scanlines .panel-content::after,
+.no-scanlines .scanlines,
+.no-scanlines .crt,
+.no-scanlines .overlay {
+    background: none !important;
+    opacity: 0 !important;
+    mix-blend-mode: normal !important;
+    filter: none !important;
+    display: none !important;
+}
+
+/* =========================================================
+   FIX STRIPES: remove global scanline overlays and apply
+   scanlines per window so .no-scanlines can disable them
+   ========================================================= */
+
+/* 1) Kill global overlays (most common source of "lines everywhere") */
+body::before,
+body::after,
+#grid::before,
+#grid::after {
+    background: none !important;
+    background-image: none !important;
+    opacity: 0 !important;
+    content: none !important;
+    display: none !important;
+}
+
+/* 2) Ensure windows can host their own overlay */
+.window {
+    position: relative;
+    /* needed so ::after anchors correctly */
+    isolation: isolate;
+    /* avoid blend artifacts bleeding across */
+}
+
+/* 3) Per-window scanlines (the CRT vibe) */
+.window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    /* above canvas/text, below topbar etc */
+    opacity: 0.05;
+    /* tune this */
+    mix-blend-mode: screen;
+    background-image:
+        repeating-linear-gradient(to bottom,
+            rgba(0, 255, 204, 0.18) 0px,
+            rgba(0, 255, 204, 0.18) 1px,
+            rgba(0, 0, 0, 0) 2px,
+            rgba(0, 0, 0, 0) 4px);
+}
+
+/* 4) Let specific panels opt out completely */
+.window.no-scanlines::after {
+    display: none !important;
+    opacity: 0 !important;
+}
+
+/* 5) Nuclear: also kill any inner pseudo overlays if you have them */
+.window.no-scanlines *::before,
+.window.no-scanlines *::after {
+    background-image: none !important;
+}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>MATRIX-NOW</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <canvas id="bg"></canvas>
+    <div id="terminal"></div>
+
+    <!-- Error overlay (shows JS crashes on screen) -->
+    <pre id="errors"></pre>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+    <script>
+        (function () {
+            const el = document.getElementById("errors");
+            function show(msg) {
+                el.style.display = "block";
+                el.textContent = msg;
+            }
+
+            window.addEventListener("error", (e) => {
+                show("[JS ERROR]\n" + (e.message || e.error) + "\n\n" + (e.filename || "") + ":" + (e.lineno || "") + ":" + (e.colno || ""));
+            });
+
+            window.addEventListener("unhandledrejection", (e) => {
+                show("[PROMISE REJECTION]\n" + (e.reason && (e.reason.stack || e.reason.message) || String(e.reason)));
+            });
+        })();
+    </script>
+
+    <script type="module" src="main.js"></script>
+</body>
+
+</html>
